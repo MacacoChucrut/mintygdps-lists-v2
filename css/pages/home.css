@@ -73,6 +73,11 @@
     text-decoration: underline;
 }
 
+.admin-login a {
+    border: 1px solid rgba(255, 255, 255, .2);
+    padding: 12px 1rem;
+}
+
 /* --------------------------------------------------------------------------------------------------------------------------------- FOOTER */
 
 .home-footers {
@@ -82,11 +87,6 @@
 
 .home-footers a {
     color: rgba(255, 255, 255, .6);
-    text-decoration: none;
-    transition: color .15s ease;
-}
-
-.home-footers a:hover {
     text-decoration: underline;
 }
 
