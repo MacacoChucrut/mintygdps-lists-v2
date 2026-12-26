@@ -6,15 +6,6 @@ const FIELDS = { name: 'Name', gd_id: 'ID', creators: 'Creators (comma separated
     initial_placement: 'Initial placement', tags: 'Tags (comma separated)' };
 const split = (t) => String(t).split(',').map((x) => x.trim()).filter(Boolean);
 
-const style = document.createElement('style');
-style.textContent = `.admin{display:block;overflow:auto;height:100%;padding:1rem}
-.admin>*{max-width:40rem;margin:0 auto 1rem}.admin label{display:block;margin:.5rem 0}
-.admin hr{margin:3rem auto;}
-.admin p{margin:1rem auto;}
-.admin input:not([type=checkbox]),.admin select{display:block;width:100%;padding:.5rem;background:#000;color:#fff;font-size:1rem;}
-.admin button{padding:.5rem 1rem;margin:.25rem;cursor:pointer;background:#000;font-size:1rem;}`;
-document.head.append(style);
-
 export default {
     template: `
     <main class="admin">
@@ -23,15 +14,17 @@ export default {
         <div v-if="!token">
             <label>Email<input v-model="email" type="email"></label>
             <label>Password<input v-model="password" type="password" @keyup.enter="login"></label>
-            <button @click="login">Submit</button>
+            <button @click="login">Login</button>
         </div>
 
         <template v-else>
             <div>
                 <select v-model="list" @change="load"><option v-for="l in lists">{{ l }}</option></select>
-                <button @click="tab = 'levels'; form = null">Levels</button>
-                <button @click="tab = 'packs'; form = null">Packs</button>
-                <button @click="logout">Log out</button>
+                <div class="admin-type-select">
+                    <button @click="tab = 'levels'; form = null">Levels</button>
+                    <button @click="tab = 'packs'; form = null">Packs</button>
+                    <button @click="logout">Log out</button>
+                </div>
             </div>
 
             <hr>
@@ -66,7 +59,7 @@ export default {
             </div>
 
             <div v-else>
-                <label>Nombre <input v-model="form.name"></label>
+                <label>Name<input v-model="form.name"></label>
                 <button @click="savePack">Save</button>
                 <button @click="form = null">Go back</button>
                 <button v-if="form.id" @click="remove('packs')">Delete pack</button>
@@ -86,6 +79,24 @@ export default {
         shown() {
             const items = this.tab === 'levels' ? this.levels : this.packs;
             return items.filter((i) => i.name.toLowerCase().includes(this.search.toLowerCase()));
+        },
+    },
+    watch: {
+        // New levels: initial placement follows the position unless edited by hand
+        'form.rank'(rank, oldRank) {
+            const f = this.form;
+            if (!f || f.id) return;
+            if (!f.initial_placement || f.initial_placement === `#${oldRank}`) {
+                f.initial_placement = rank ? `#${rank}` : '';
+            }
+        },
+    },
+    watch: {
+        // New levels: initial placement follows the position unless edited by hand
+        'form.rank'(rank, old) {
+            if (this.form && !this.form.id && this.form.initial_placement === `#${old}`) {
+                this.form.initial_placement = `#${rank}`;
+            }
         },
     },
     mounted() { if (this.token) this.load(); },
@@ -135,6 +146,7 @@ export default {
             const form = level ? { ...level, rank: this.levels.indexOf(level) + 1 }
                 : { list: this.list, rank: this.levels.length + 1, records: [] };
             for (const key in FIELDS) form[key] = String(form[key] ?? '');
+            if (!level) form.initial_placement = `#${form.rank}`;
             this.form = form;
         },
         editPack(pack) {
@@ -143,7 +155,7 @@ export default {
         },
         async saveLevel() {
             const f = this.form;
-            if (!f.name.trim() || !f.verifier.trim()) { this.msg = 'Name and Verifier missing.'; return; }
+            if (!f.name.trim() || !f.verifier.trim()) { this.msg = 'Name or Verifier missing.'; return; }
             const body = { list: f.list };
             for (const key in FIELDS) body[key] = f[key].trim();
             body.gd_id = Number(f.gd_id) || null;
@@ -156,6 +168,9 @@ export default {
             const prev = others[i - 1]?.position;
             const next = others[i]?.position;
             body.position = prev === undefined ? (next ?? 2) - 1 : next === undefined ? prev + 1 : (prev + next) / 2;
+
+            // Keep the default in sync if the position was out of range
+            if (!f.id && body.initial_placement === `#${f.rank}`) body.initial_placement = `#${i + 1}`;
 
             if (!f.id) body.path = f.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || `level_${Date.now()}`;
             await this.api(`/rest/v1/levels${f.id ? `?id=eq.${f.id}` : ''}`, f.id ? 'PATCH' : 'POST', body);
@@ -172,7 +187,7 @@ export default {
             this.msg = 'Pack saved.';
         },
         async remove(table) {
-            if (!window.confirm(`¿Delete "${this.form.name}"?`)) return;
+            if (!window.confirm(`Delete "${this.form.name}"?`)) return;
             await this.api(`/rest/v1/${table}?id=eq.${this.form.id}`, 'DELETE');
             await this.load();
             this.msg = 'Deleted.';
@@ -187,7 +202,7 @@ export default {
             this.record = { username: '', link: '' };
         },
         async removeRecord(r) {
-            if (!window.confirm(`¿Remove ${r.username}'s record?`)) return;
+            if (!window.confirm(`Remove ${r.username}'s record?`)) return;
             await this.api(`/rest/v1/records?id=eq.${r.id}`, 'DELETE');
             this.form.records.splice(this.form.records.indexOf(r), 1);
         },

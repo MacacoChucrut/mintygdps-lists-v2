@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 
 const { SUPABASE_URL, SUPABASE_SECRET } = process.env;
-if (!SUPABASE_URL || !SUPABASE_SECRET) throw new Error('Faltan SUPABASE_URL y SUPABASE_SECRET');
+if (!SUPABASE_URL || !SUPABASE_SECRET) throw new Error('Missing SUPABASE_URL and SUPABASE_SECRET');
 
 async function api(route, method, body, prefer) {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${route}`, {
@@ -26,7 +26,7 @@ for (const list of ['demonlist', 'pemonlist', 'challengelist', 'unratedlist', 'i
     try {
         paths = await readJson(`${dir}/_list.json`);
     } catch (e) {
-        console.error(`No pude leer ${dir}/_list.json: ${e.message}`);
+        console.error(`Could not read ${dir}/_list.json: ${e.message}`);
         continue;
     }
 
@@ -60,7 +60,7 @@ for (const list of ['demonlist', 'pemonlist', 'challengelist', 'unratedlist', 'i
             }
             console.log(`OK ${list} #${i + 1} ${path}`);
         } catch (e) {
-            console.error(`FALLO ${list}/${path}: ${e.message}`);
+            console.error(`FAILED ${list}/${path}: ${e.message}`);
         }
     }
 }

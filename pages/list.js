@@ -90,7 +90,7 @@ export default {
                     <LevelAuthors 
                         :creators="level.creators" 
                         :verifier="level.verifier"
-                        :world record="level.world_record">
+                        :worldrecord="level.worldrecord">
                     </LevelAuthors>
 
                     <div style="display:flex;">

@@ -15,7 +15,7 @@ for (const list of ['demonlist', 'pemonlist', 'challengelist', 'unratedlist', 'i
             if (!res.ok) throw new Error(await res.text());
             console.log(`OK ${list} ${file}`);
         } catch (e) {
-            console.error(`FALLO ${list}/${file}: ${e.message}`);
+            console.error(`FAILED ${list}/${file}: ${e.message}`);
         }
     }
 }

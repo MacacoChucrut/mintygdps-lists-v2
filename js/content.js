@@ -13,7 +13,7 @@ export async function fetchList(listName) {
         list: `eq.${listName}`,
         select: '*,records(user:username,link)',
         order: 'position.asc,id.asc',
-        'records.order': 'id.asc', // del primer victor al más reciente
+        'records.order': 'id.asc', // oldest victor first
     });
 
     try {
@@ -26,7 +26,7 @@ export async function fetchList(listName) {
 
         const rows = await response.json();
 
-        // Mismo formato [nivel, error] que usaban los .json
+        // Same [level, error] format the .json files used
         cachedLists[listName] = rows.map(({ gd_id, world_record, records, ...level }) => [
             {
                 ...level,
@@ -182,7 +182,7 @@ export async function fetchPacks(listName) {
             ])
         );
 
-        // Ignora niveles borrados y packs vacíos
+        // Skip deleted levels and empty packs
         const validPacks = rows
             .map(p => ({ ...p, levels: p.levels.filter(path => levelMap.has(path)) }))
             .filter(p => p.levels.length > 0);
