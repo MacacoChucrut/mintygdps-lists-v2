@@ -70,7 +70,7 @@
     text-decoration: underline;
 }
 
-.admin-login {
+.admin-login a {
 	border: 1px solid rgba(255, 255, 255, .2);
 	padding: 12px 1rem;
 	margin: 2rem 0;
@@ -79,12 +79,12 @@
 	justify-content: center;
 }
 
-.admin-login:hover {
+.admin-login a:hover {
 	transition: .2s;
 	background: rgba(255,255,255,0.1);
 }
 
-.admin-login:not(:hover) {
+.admin-login a:not(:hover) {
 	transition: .2s;
 }
 
