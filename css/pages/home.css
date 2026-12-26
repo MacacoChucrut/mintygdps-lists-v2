@@ -20,7 +20,7 @@
 
 .home-intro h1 {
     text-align: center;
-    margin-bottom: 2rem;
+    margin-bottom: 1rem;
     color: var(--color-primary);
     filter: brightness(1.2);
 }
