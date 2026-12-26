@@ -15,7 +15,7 @@
 /* ----------------------------------------------------------------------------------------------------------------------------------------- TITLE */
 
 .home-intro {
-	margin-bottom: 2rem
+	margin-bottom: 2rem;
 }
 
 .home-intro h1 {
@@ -70,11 +70,21 @@
     text-decoration: underline;
 }
 
-.admin-login a {
+.admin-login {
 	border: 1px solid rgba(255, 255, 255, .2);
 	padding: 12px 1rem;
 	margin: 2rem 0;
 	display: flex;
+	border-radius: 6px;
+}
+
+.admin-login:hover {
+	transition: .2s;
+	background: rgba(255,255,255,0.1);
+}
+
+.admin-login:not(:hover) {
+	transition: .2s;
 }
 
 /* --------------------------------------------------------------------------------------------------------------------------------- FOOTER */
@@ -125,7 +135,7 @@
 }
 
 .rule-button:hover {
-    transition: .15s;
+    transition: .1s;
     background: rgba(255, 255, 255, .1);
 }
 
