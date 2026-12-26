@@ -17,8 +17,6 @@ export default {
                         <h1>LISTS</h1>
                     </div>
 
-                    <div class="home-divider"></div>
-
                     <div class="editors-section">
                         <div class="section-heading">
                             <h2>List Editors</h2>
