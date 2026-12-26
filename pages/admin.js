@@ -1,0 +1,195 @@
+import { SUPABASE_URL as URL_, SUPABASE_KEY as KEY } from '../js/supabase-config.js';
+
+const LISTS = ['demonlist', 'pemonlist', 'challengelist', 'unratedlist', 'impossiblelist'];
+const FIELDS = { name: 'Name', gd_id: 'ID', creators: 'Creators (comma separated)', verifier: 'Verifier',
+    verification: 'Verification video (YouTube and Medal only)', showcase: 'Showcase', fps: 'FPS', world_record: 'World record',
+    initial_placement: 'Initial placement', tags: 'Tags (comma separated)' };
+const split = (t) => String(t).split(',').map((x) => x.trim()).filter(Boolean);
+
+const style = document.createElement('style');
+style.textContent = `.admin{display:block;overflow:auto;height:100%;padding:1rem}
+.admin>*{max-width:40rem;margin:0 auto 1rem}.admin label{display:block;margin:.5rem 0}
+.admin hr{margin:3rem auto;}
+.admin p{margin:1rem auto;}
+.admin input:not([type=checkbox]),.admin select{display:block;width:100%;padding:.5rem;background:#000;color:#fff;font-size:1rem;}
+.admin button{padding:.5rem 1rem;margin:.25rem;cursor:pointer;background:#000;font-size:1rem;}`;
+document.head.append(style);
+
+export default {
+    template: `
+    <main class="admin">
+        <p v-if="msg"><strong>{{ msg }}</strong></p>
+
+        <div v-if="!token">
+            <label>Email<input v-model="email" type="email"></label>
+            <label>Password<input v-model="password" type="password" @keyup.enter="login"></label>
+            <button @click="login">Submit</button>
+        </div>
+
+        <template v-else>
+            <div>
+                <select v-model="list" @change="load"><option v-for="l in lists">{{ l }}</option></select>
+                <button @click="tab = 'levels'; form = null">Levels</button>
+                <button @click="tab = 'packs'; form = null">Packs</button>
+                <button @click="logout">Log out</button>
+            </div>
+
+            <hr>
+
+            <div v-if="!form">
+                <button @click="tab === 'levels' ? editLevel() : editPack()">+ Add</button>
+                <input v-model="search" placeholder="Search...">
+                <div v-for="item in shown" :key="item.id">
+                    <button @click="tab === 'levels' ? editLevel(item) : editPack(item)">
+                        <template v-if="tab === 'levels'">#{{ levels.indexOf(item) + 1 }} - </template>{{ item.name }}
+                    </button>
+                </div>
+            </div>
+
+            <div v-else-if="tab === 'levels'">
+                <button @click="form = null">Go back</button>
+                <label>List<select v-model="form.list"><option v-for="l in lists">{{ l }}</option></select></label>
+                <label>Position #<input v-model.number="form.rank" type="number" min="1"></label>
+                <label v-for="(text, key) in fields">{{ text }} <input v-model="form[key]"></label>
+                <button @click="saveLevel">Save</button>
+                <template v-if="form.id">
+                    <button @click="remove('levels')">Remove level</button>
+                    <hr>
+                    <h3>Records</h3>
+                    <p v-for="r in form.records" :key="r.id">
+                        {{ r.username }} - {{ r.link }} <button @click="removeRecord(r)">Remove</button>
+                    </p>
+                    <label>User<input v-model="record.username"></label>
+                    <label>Link<input v-model="record.link"></label>
+                    <button @click="addRecord">Add record</button>
+                </template>
+            </div>
+
+            <div v-else>
+                <label>Nombre <input v-model="form.name"></label>
+                <button @click="savePack">Save</button>
+                <button @click="form = null">Go back</button>
+                <button v-if="form.id" @click="remove('packs')">Delete pack</button>
+                <label v-for="l in levels" :key="l.path">
+                    <input type="checkbox" :value="l.path" v-model="form.levels"> #{{ levels.indexOf(l) + 1 }} {{ l.name }}
+                </label>
+            </div>
+        </template>
+    </main>`,
+
+    data: () => ({
+        token: sessionStorage.getItem('adminToken'), email: '', password: '', msg: '',
+        lists: LISTS, fields: FIELDS, list: 'demonlist', tab: 'levels', search: '',
+        levels: [], packs: [], form: null, record: { username: '', link: '' },
+    }),
+    computed: {
+        shown() {
+            const items = this.tab === 'levels' ? this.levels : this.packs;
+            return items.filter((i) => i.name.toLowerCase().includes(this.search.toLowerCase()));
+        },
+    },
+    mounted() { if (this.token) this.load(); },
+    methods: {
+        async api(path, method = 'GET', body) {
+            const res = await fetch(`${URL_}${path}`, {
+                method,
+                headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=representation',
+                    ...(this.token && { Authorization: `Bearer ${this.token}` }) },
+                body: body && JSON.stringify(body),
+            });
+            const data = await res.json().catch(() => null);
+            if (res.status === 401) this.logout();
+            if (!res.ok || (['PATCH', 'DELETE'].includes(method) && !data?.length)) {
+                this.msg = `Error: ${data?.message || data?.msg || data?.error_description || 'access denied'}`;
+                throw new Error(this.msg);
+            }
+            return data;
+        },
+        async login() {
+            this.msg = '';
+            const data = await this.api('/auth/v1/token?grant_type=password', 'POST',
+                { email: this.email, password: this.password });
+            this.token = data.access_token;
+            this.password = '';
+            if (!(await this.api('/rest/v1/rpc/is_admin', 'POST', {}))) {
+                this.logout();
+                this.msg = 'This user is not an admin.';
+                return;
+            }
+            sessionStorage.setItem('adminToken', this.token);
+            await this.load();
+        },
+        logout() {
+            sessionStorage.removeItem('adminToken');
+            this.token = null;
+            this.form = null;
+        },
+        async load() {
+            this.form = null;
+            const q = `list=eq.${this.list}`;
+            this.levels = await this.api(`/rest/v1/levels?${q}&select=*,records(*)&records.order=id.asc&order=position.asc,id.asc`);
+            this.packs = await this.api(`/rest/v1/packs?${q}&order=name.asc`);
+        },
+        editLevel(level) {
+            this.msg = '';
+            const form = level ? { ...level, rank: this.levels.indexOf(level) + 1 }
+                : { list: this.list, rank: this.levels.length + 1, records: [] };
+            for (const key in FIELDS) form[key] = String(form[key] ?? '');
+            this.form = form;
+        },
+        editPack(pack) {
+            this.msg = '';
+            this.form = pack ? { ...pack, levels: [...pack.levels] } : { name: '', levels: [] };
+        },
+        async saveLevel() {
+            const f = this.form;
+            if (!f.name.trim() || !f.verifier.trim()) { this.msg = 'Name and Verifier missing.'; return; }
+            const body = { list: f.list };
+            for (const key in FIELDS) body[key] = f[key].trim();
+            body.gd_id = Number(f.gd_id) || null;
+            body.creators = split(f.creators);
+            body.tags = split(f.tags);
+
+            const others = (await this.api(`/rest/v1/levels?list=eq.${f.list}&select=id,position&order=position.asc,id.asc`))
+                .filter((l) => l.id !== f.id);
+            const i = Math.min(Math.max((f.rank || 1) - 1, 0), others.length);
+            const prev = others[i - 1]?.position;
+            const next = others[i]?.position;
+            body.position = prev === undefined ? (next ?? 2) - 1 : next === undefined ? prev + 1 : (prev + next) / 2;
+
+            if (!f.id) body.path = f.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || `level_${Date.now()}`;
+            await this.api(`/rest/v1/levels${f.id ? `?id=eq.${f.id}` : ''}`, f.id ? 'PATCH' : 'POST', body);
+            this.list = f.list;
+            await this.load();
+            this.msg = 'Level saved';
+        },
+        async savePack() {
+            const f = this.form;
+            if (!f.name.trim()) { this.msg = 'Name missing'; return; }
+            await this.api(`/rest/v1/packs${f.id ? `?id=eq.${f.id}` : ''}`, f.id ? 'PATCH' : 'POST',
+                { list: this.list, name: f.name.trim(), levels: f.levels });
+            await this.load();
+            this.msg = 'Pack saved.';
+        },
+        async remove(table) {
+            if (!window.confirm(`¿Delete "${this.form.name}"?`)) return;
+            await this.api(`/rest/v1/${table}?id=eq.${this.form.id}`, 'DELETE');
+            await this.load();
+            this.msg = 'Deleted.';
+        },
+        async addRecord() {
+            const username = this.record.username.trim();
+            if (!username) return;
+            const [row] = await this.api('/rest/v1/records', 'POST',
+                { level_id: this.form.id, username, link: this.record.link.trim() || '#' });
+            this.form.records.push(row);
+            this.levels.find((l) => l.id === this.form.id).records = this.form.records;
+            this.record = { username: '', link: '' };
+        },
+        async removeRecord(r) {
+            if (!window.confirm(`¿Remove ${r.username}'s record?`)) return;
+            await this.api(`/rest/v1/records?id=eq.${r.id}`, 'DELETE');
+            this.form.records.splice(this.form.records.indexOf(r), 1);
+        },
+    },
+};
