@@ -41,11 +41,7 @@ export default {
             </router-link>
 
             <nav class="header-buttons">
-
-                <router-link :to="\`/\admin\`">
-                    ADMIN PANEL
-                </router-link>
-
+            
                 <div class="dropdown">
                     <button class="dropbtn">
                         LISTS ▼
