@@ -36,6 +36,10 @@ export default {
                                 </span>
                             </a>
                         </div>
+
+                        <div class="admin-login">
+                            <a href="#/admin">Admin Login</a>
+                        </div>
                     </div>
 
                     <div class="home-footers">
