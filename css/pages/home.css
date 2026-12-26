@@ -15,12 +15,12 @@
 /* ----------------------------------------------------------------------------------------------------------------------------------------- TITLE */
 
 .home-intro {
-	margin-bottom: 24px
+	margin-bottom: 2rem
 }
 
 .home-intro h1 {
     text-align: center;
-    margin: 1rem 0;
+    margin-bottom: 2rem;
     color: var(--color-primary);
     filter: brightness(1.2);
 }
