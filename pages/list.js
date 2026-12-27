@@ -165,11 +165,11 @@ export default {
                                    :class="{ 'has-video': record.link && record.link.trim() !== '' && record.link.trim() !== '#' }">
                                    
                                     • <img v-if="countries[record.user.toLowerCase()]"
+                                    {{ record.user }}
                                         :src="'https://flagcdn.com/24x18/' + countries[record.user.toLowerCase()].toLowerCase() + '.png'"
                                         :alt="countries[record.user.toLowerCase()]"
                                         :title="countries[record.user.toLowerCase()]"
                                         style="display:inline-block; vertical-align:middle; margin:0 6px">
-                                    {{ record.user }}
                                 </a>
                             </td>
                         </tr>
