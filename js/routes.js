@@ -5,7 +5,13 @@ import roulette from '../pages/roulette.js';
 import packs from '../pages/packs.js';
 import admin from '../pages/admin.js';
 
+import account from '../pages/account.js';
+
+import countryleaderboard from '../pages/countryleaderboard.js';
+
 export default [
+    { path: '/:listName/leaderboard/countries', component: countryleaderboard, props: true },
+    { path: '/account', component: account },
     { path: '/admin', component: admin },
     { path: '/', component: home },
 

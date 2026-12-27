@@ -1,4 +1,5 @@
 import { SUPABASE_URL as URL_, SUPABASE_KEY as KEY } from '../js/supabase-config.js';
+import { COUNTRIES } from '../js/countries.js';
 
 const LISTS = ['demonlist', 'pemonlist', 'challengelist', 'unratedlist', 'impossiblelist'];
 const FIELDS = { name: 'Name', gd_id: 'ID', creators: 'Creators (comma separated)', verifier: 'Verifier',
@@ -23,6 +24,7 @@ export default {
                 <div class="admin-type-select">
                     <button @click="tab = 'levels'; form = null">Levels</button>
                     <button @click="tab = 'packs'; form = null">Packs</button>
+                    <button @click="tab = 'players'; form = null">Players</button>
                     <button @click="logout">Log out</button>
                 </div>
             </div>
@@ -30,10 +32,10 @@ export default {
             <hr>
 
             <div v-if="!form">
-                <button @click="tab === 'levels' ? editLevel() : editPack()">+ Add</button>
+                <button v-if="tab !== 'players'" @click="tab === 'levels' ? editLevel() : editPack()">+ Add</button>
                 <input v-model="search" placeholder="Search...">
                 <div v-for="item in shown" :key="item.id">
-                    <button @click="tab === 'levels' ? editLevel(item) : editPack(item)">
+                    <button @click="open(item)">
                         <template v-if="tab === 'levels'">#{{ levels.indexOf(item) + 1 }} - </template>{{ item.name }}
                     </button>
                 </div>
@@ -58,6 +60,19 @@ export default {
                 </template>
             </div>
 
+            <div v-else-if="tab === 'players'">
+                <button @click="form = null">Go back</button>
+                <label>Name<input v-model="form.name"></label>
+                <label>Country<select v-model="form.country">
+                    <option value="">None</option>
+                    <option v-for="c in countries" :value="c.code">{{ c.name }}</option>
+                </select></label>
+                <button @click="savePlayer">Save</button>
+                <p>{{ form.user_id ? 'Linked to an account.' : 'No account linked.' }}</p>
+                <label>Account code<input v-model="code"></label>
+                <button @click="linkPlayer">Link account</button>
+            </div>
+
             <div v-else>
                 <label>Name<input v-model="form.name"></label>
                 <button @click="savePack">Save</button>
@@ -73,11 +88,11 @@ export default {
     data: () => ({
         token: sessionStorage.getItem('adminToken'), email: '', password: '', msg: '',
         lists: LISTS, fields: FIELDS, list: 'demonlist', tab: 'levels', search: '',
-        levels: [], packs: [], form: null, record: { username: '', link: '' },
+        levels: [], packs: [], players: [], code: '', countries: COUNTRIES, form: null, record: { username: '', link: '' },
     }),
     computed: {
         shown() {
-            const items = this.tab === 'levels' ? this.levels : this.packs;
+            const items = this[this.tab];
             return items.filter((i) => i.name.toLowerCase().includes(this.search.toLowerCase()));
         },
     },
@@ -140,6 +155,23 @@ export default {
             const q = `list=eq.${this.list}`;
             this.levels = await this.api(`/rest/v1/levels?${q}&select=*,records(*)&records.order=id.asc&order=position.asc,id.asc`);
             this.packs = await this.api(`/rest/v1/packs?${q}&order=name.asc`);
+            this.players = await this.api('/rest/v1/players?select=*&order=name.asc');
+        },
+        open(item) {
+            if (this.tab === 'levels') this.editLevel(item);
+            else if (this.tab === 'packs') this.editPack(item);
+            else { this.msg = ''; this.code = ''; this.form = { ...item }; }
+        },
+        async savePlayer() {
+            const { id, name, country } = this.form;
+            await this.api(`/rest/v1/players?id=eq.${id}`, 'PATCH', { name: name.trim(), country });
+            await this.load();
+            this.msg = 'Player saved.';
+        },
+        async linkPlayer() {
+            await this.api('/rest/v1/rpc/link_player', 'POST', { player: this.form.id, account: this.code.trim() });
+            await this.load();
+            this.msg = 'Account linked.';
         },
         editLevel(level) {
             this.msg = '';

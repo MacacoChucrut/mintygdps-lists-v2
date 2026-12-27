@@ -10,6 +10,8 @@ export default {
             return "HOME";
         if (route.path === "/admin")
             return "ADMIN";
+        if (route.path === "/account")
+            return "ACCOUNT";
 
         switch (route.params.listName) {
             case "demonlist":
@@ -74,14 +76,29 @@ export default {
                     PACKS
                 </router-link>
 
-                <router-link :to="\`/\${currentList}/leaderboard\`">
-                    LEADERBOARD
-                </router-link>
+                <div class="dropdown">
+                    <button class="dropbtn">
+                        LEADERBOARD ▼
+                    </button>
+
+                    <div class="dropdown-content">
+                        <router-link :to="\`/\${currentList}/leaderboard\`">
+                            PLAYERS
+                        </router-link>
+
+                        <router-link :to="\`/\${currentList}/leaderboard/countries\`">
+                            COUNTRIES
+                        </router-link>
+                    </div>
+                </div>
 
                 <router-link :to="\`/\${currentList}/roulette\`">
                     ROULETTE
                 </router-link>
 
+                <router-link to="/account">
+                    ACCOUNT
+                </router-link>
             </nav>
         </header>
     `

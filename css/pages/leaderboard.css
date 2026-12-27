@@ -14,7 +14,7 @@
 
 .page-leaderboard .error-container {
     grid-row: 1;
-    grid-column: 1 ;
+    grid-column: 1;
 }
 
 .page-leaderboard .error-container .error {
@@ -32,8 +32,6 @@
 }
 
 .page-leaderboard .board-container {
-    overflow-y: auto;
-    max-height: 100%;
     padding-inline: 1rem;
 }
 
@@ -82,6 +80,56 @@
     gap: 2rem;
     padding-right: 2rem;
 }
+
+/* -------------------------------------------------------------------- PROFILE */
+
+.page-leaderboard .player-profile {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 6px;
+}
+
+.page-leaderboard .player-country {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.page-leaderboard .player-country::before,
+.page-leaderboard .player-country::after {
+    content: none;
+}
+
+.page-leaderboard .player-country img {
+    border-radius: 4px;
+}
+
+.page-leaderboard .player-bio {
+    color: rgba(255, 255, 255, .8);
+}
+
+.page-leaderboard .player-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.page-leaderboard .player-links a,
+.page-leaderboard .player-links span {
+    padding: 0.6rem 1rem;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 6px;
+}
+
+.page-leaderboard .player-links a:hover {
+    transition: .2s;
+    background: rgba(255, 255, 255, .1);
+}
+
+/* --------------------------------------------------------------------- TABLES */
 
 .page-leaderboard .player .table {
     table-layout: fixed;

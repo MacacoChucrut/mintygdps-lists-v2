@@ -1,6 +1,7 @@
 import { fetchLeaderboard, fetchPacks, fetchList } from '../js/content.js';
 import { localize } from '../js/utils.js';
 import Spinner from '../js/spinner.js';
+import { SUPABASE_URL, SUPABASE_KEY } from '../js/supabase-config.js';
 
 function getRankColor(rank) {
     if (rank === 1) return '#fd0';
@@ -23,7 +24,8 @@ export default {
         selected: 0,
         err: [],
         packs: [],
-        allLevels: []
+        allLevels: [],
+        profiles: {}
     }),
     template: `
         <main v-if="loading">
@@ -73,8 +75,23 @@ export default {
                 <div class="player-container">
                     <div class="player" v-if="entry">
 
-                        <h1>#{{ selected + 1 }} {{ entry.user }}</h1>
-                        <h3>{{ entry.total }}</h3>
+                        <h1 class="player-name">#{{ selected + 1 }} {{ entry.user }}</h1>
+                        <h3>{{ localize(entry.total) }}</h3>
+
+                        <template v-for="p in [profiles[entry.user.toLowerCase()]]">
+                            <div class="player-profile" v-if="p && (p.country || p.bio || p.youtube || p.discord)">
+                                <p class="player-country" v-if="p.country">
+                                    <img :src="'https://flagcdn.com/32x24/' + p.country.toLowerCase() + '.png'" :alt="p.country">
+                                    {{ countryName(p.country) }}
+                                </p>
+                                <p class="player-bio" v-if="p.bio">{{ p.bio }}</p>
+                                <div class="player-links" v-if="p.youtube || p.discord">
+                                    <a v-if="p.youtube" :href="p.youtube" target="_blank">YouTube</a>
+                                    <span v-if="p.discord">Discord: {{ p.discord }}</span>
+                                </div>
+                            </div>
+                        </template>
+
 
                         <h2 v-if="entry.packsCompleted && entry.packsCompleted.length > 0">
                             Packs Completed ({{ entry.packsCompleted.length }})
@@ -207,6 +224,18 @@ export default {
         this.err = err;
 
         try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/players?select=name,country,bio,youtube,discord`, {
+                headers: { apikey: SUPABASE_KEY },
+            });
+            if (res.ok) {
+                const players = await res.json();
+                this.profiles = Object.fromEntries(players.map(p => [p.name.toLowerCase(), p]));
+            }
+        } catch {
+            console.warn("Could not load profiles.");
+        }
+
+        try {
             this.packs = await fetchPacks(this.listName);
         } catch {
             console.warn("Could not load packs.");
@@ -234,6 +263,10 @@ export default {
     methods: {
         localize,
         getRankColor,
+
+        countryName(code) {
+            return new Intl.DisplayNames(['en'], { type: 'region' }).of(code);
+        },
 
         applyRankEffects() {
             this.$nextTick(() => {

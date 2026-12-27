@@ -1,6 +1,7 @@
 import { embed } from "../js/utils.js";
 import { score } from "../js/utils.js";
 import { fetchEditors, fetchList } from "../js/content.js";
+import { SUPABASE_URL, SUPABASE_KEY } from "../js/supabase-config.js";
 
 import Spinner from "../js/spinner.js";
 import LevelAuthors from "../js/levelauthors.js";
@@ -161,7 +162,12 @@ export default {
                                 <a :href="record.link"
                                    target="_blank"
                                    class="type-label-lg">
-                                    • {{ record.user }}
+                                    • <img v-if="countries[record.user.toLowerCase()]"
+                                        :src="'https://flagcdn.com/24x18/' + countries[record.user.toLowerCase()].toLowerCase() + '.png'"
+                                        :alt="countries[record.user.toLowerCase()]"
+                                        :title="countries[record.user.toLowerCase()]"
+                                        style="display:inline-block; vertical-align:middle; margin:0 6px">
+                                    {{ record.user }}
                                 </a>
                             </td>
                         </tr>
@@ -185,6 +191,7 @@ export default {
         searchQuery: "",
         errors: [],
         toggledShowcase: false,
+        countries: {},
     }),
 
     computed: {
@@ -241,12 +248,26 @@ export default {
         }));
 
         this.loading = false;
+        this.loadCountries();
     },
 
     methods: {
         embed,
         score,
         getRankColor,
+
+        async loadCountries() {
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/players?select=name,country&country=neq.`, {
+                    headers: { apikey: SUPABASE_KEY },
+                });
+                if (res.ok) {
+                    this.countries = Object.fromEntries((await res.json()).map(p => [p.name.toLowerCase(), p.country]));
+                }
+            } catch {
+                console.warn("Could not load countries.");
+            }
+        },
 
         applyFilter() {
     const q = this.searchQuery.trim().toLowerCase();
