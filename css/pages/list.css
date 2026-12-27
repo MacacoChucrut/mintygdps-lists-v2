@@ -91,6 +91,10 @@
     padding-block: 1rem;
 }
 
+.records .user a.has-video {
+    text-decoration: underline;
+}
+
 .records .user:hover {
     text-decoration: underline;
 }
