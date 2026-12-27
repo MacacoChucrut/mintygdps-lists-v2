@@ -162,7 +162,7 @@ export default {
                                 <a :href="record.link"
                                    target="_blank"
                                    class="type-label-lg"
-                                   :class="{ 'has-video': record.video && record.video.trim() !== '' && record.video.trim() !== '#' }>
+                                   :class="{ 'has-video': record.video && record.video.trim() !== '' && record.video.trim() !== '#' }">
                                    
                                     • <img v-if="countries[record.user.toLowerCase()]"
                                         :src="'https://flagcdn.com/24x18/' + countries[record.user.toLowerCase()].toLowerCase() + '.png'"
