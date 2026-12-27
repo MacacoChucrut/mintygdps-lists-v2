@@ -1,10 +1,12 @@
 import { SUPABASE_URL, SUPABASE_KEY } from '../js/supabase-config.js';
 import { COUNTRIES } from '../js/countries.js';
+import { readSession, saveSession, getToken, endSession } from '../js/session.js';
 import { fetchList, fetchPacks, fetchLeaderboard } from '../js/content.js';
 import { getThumbnailFromId, getYoutubeIdFromUrl, localize } from '../js/utils.js';
 
 const LISTS = { demonlist: 'Demonlist', pemonlist: 'Pemonlist', challengelist: 'Challenge List',
     unratedlist: 'Unrated List', impossiblelist: 'Impossible List' };
+// Same users the leaderboard hides
 const HIDDEN = ['None', 'ribbonera', 'Artimae', 'KanyeWestOfficial', 'Dino', 'Vertix', 'Verim',
     'ForbidBasket', 'Cash', 'Cashy', 'vukalex', 'vukalex007'];
 
@@ -19,7 +21,6 @@ export default {
             <button class="account-primary" @click="enter('token?grant_type=password')">Login</button>
             <button @click="enter('signup')">Create account</button>
         </div>
-
         <template v-else>
             <section class="account-side">
                 <p v-if="msg" class="account-msg">{{ msg }}</p>
@@ -41,12 +42,11 @@ export default {
                 <button class="account-primary" @click="save">Save profile</button>
                 <button @click="logout">Log out</button>
                 <div class="account-code">
-                    <p>Already on the lists? Don't create a new name, send this account code to a List Moderator on Discord.</p>
+                    <p>Already on the lists? Don't create a new name: send this account code to an admin on Discord.</p>
                     <code v-if="showCode">{{ userId }}</code>
                     <button @click="showCode = !showCode">{{ showCode ? 'Hide' : 'Show' }} account code</button>
                 </div>
             </section>
-
             <section class="account-main">
                 <h2>Stats</h2>
                 <p v-if="loadingStats">Loading...</p>
@@ -56,7 +56,7 @@ export default {
                     <div class="account-numbers">
                         <p><strong>{{ s.rank ? '#' + s.rank : '-' }}</strong>Rank</p>
                         <p><strong>{{ localize(s.points) }}</strong>Points</p>
-                        <p><strong>{{ s.records }}</strong>Completed</p>
+                        <p><strong>{{ s.records }}</strong>Records</p>
                         <p><strong>{{ s.verified }}</strong>Verified</p>
                     </div>
                     <p>Hardest: #{{ s.hardest.rank }} - {{ s.hardest.level }}</p>
@@ -67,7 +67,7 @@ export default {
         </template>
     </main>`,
     data: () => ({
-        token: sessionStorage.getItem('userToken'), userId: sessionStorage.getItem('userId'),
+        token: readSession('userSession')?.access, userId: readSession('userSession')?.userId,
         email: '', password: '', msg: '', playerId: null, name: '', country: '', countries: COUNTRIES,
         showCode: false, bio: '', youtube: '', discord: '', stats: [], loadingStats: false,
     }),
@@ -111,6 +111,14 @@ export default {
             this.loadingStats = false;
         },
         async api(path, method = 'GET', body) {
+            if (this.token) {
+                this.token = await getToken('userSession');
+                if (!this.token) {
+                    this.logout();
+                    this.msg = 'Your session expired. Log in again.';
+                    throw new Error(this.msg);
+                }
+            }
             const res = await fetch(`${SUPABASE_URL}${path}`, {
                 method,
                 headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation',
@@ -120,7 +128,7 @@ export default {
             const data = await res.json().catch(() => null);
             if (res.status === 401) this.logout();
             if (!res.ok) {
-                this.msg = data?.code === '23505' ? 'This name is already taken.' : data?.code === '23514' ? 'Check your YouTube link (it must start with https://).' : data?.msg || data?.message || data?.error_description || 'Error';
+                this.msg = data?.code === '23505' ? 'That name is already taken.' : data?.code === '23514' ? 'Check your YouTube link (it must start with https://).' : data?.msg || data?.message || data?.error_description || 'Error';
                 throw new Error(this.msg);
             }
             return data;
@@ -132,8 +140,7 @@ export default {
             this.token = data.access_token;
             this.userId = data.user.id;
             this.password = '';
-            sessionStorage.setItem('userToken', this.token);
-            sessionStorage.setItem('userId', this.userId);
+            saveSession('userSession', data);
             await this.load();
         },
         async load() {
@@ -159,8 +166,7 @@ export default {
             this.loadStats(player.name);
         },
         logout() {
-            sessionStorage.removeItem('userToken');
-            sessionStorage.removeItem('userId');
+            endSession('userSession');
             this.token = null;
             this.showCode = false;
         },

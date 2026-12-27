@@ -1,5 +1,6 @@
 import { SUPABASE_URL as URL_, SUPABASE_KEY as KEY } from '../js/supabase-config.js';
 import { COUNTRIES } from '../js/countries.js';
+import { readSession, saveSession, getToken, endSession } from '../js/session.js';
 
 const LISTS = ['demonlist', 'pemonlist', 'challengelist', 'unratedlist', 'impossiblelist'];
 const FIELDS = { name: 'Name', gd_id: 'ID', creators: 'Creators (comma separated)', verifier: 'Verifier',
@@ -86,7 +87,7 @@ export default {
     </main>`,
 
     data: () => ({
-        token: sessionStorage.getItem('adminToken'), email: '', password: '', msg: '',
+        token: readSession('adminSession')?.access, email: '', password: '', msg: '',
         lists: LISTS, fields: FIELDS, list: 'demonlist', tab: 'levels', search: '',
         levels: [], packs: [], players: [], code: '', countries: COUNTRIES, form: null, record: { username: '', link: '' },
     }),
@@ -117,6 +118,14 @@ export default {
     mounted() { if (this.token) this.load(); },
     methods: {
         async api(path, method = 'GET', body) {
+            if (this.token) {
+                this.token = await getToken('adminSession');
+                if (!this.token) {
+                    this.logout();
+                    this.msg = 'Your session expired. Log in again.';
+                    throw new Error(this.msg);
+                }
+            }
             const res = await fetch(`${URL_}${path}`, {
                 method,
                 headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=representation',
@@ -137,16 +146,16 @@ export default {
                 { email: this.email, password: this.password });
             this.token = data.access_token;
             this.password = '';
+            saveSession('adminSession', data);
             if (!(await this.api('/rest/v1/rpc/is_admin', 'POST', {}))) {
                 this.logout();
                 this.msg = 'This user is not an admin.';
                 return;
             }
-            sessionStorage.setItem('adminToken', this.token);
             await this.load();
         },
         logout() {
-            sessionStorage.removeItem('adminToken');
+            endSession('adminSession');
             this.token = null;
             this.form = null;
         },
