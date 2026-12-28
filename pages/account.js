@@ -6,7 +6,7 @@ import { getThumbnailFromId, getYoutubeIdFromUrl, localize } from '../js/utils.j
 
 const LISTS = { demonlist: 'Demonlist', pemonlist: 'Pemonlist', challengelist: 'Challenge List',
     unratedlist: 'Unrated List', impossiblelist: 'Impossible List' };
-// Same users the leaderboard hides
+
 const HIDDEN = ['None', 'ribbonera', 'Artimae', 'KanyeWestOfficial', 'Dino', 'Vertix', 'Verim',
     'ForbidBasket', 'Cash', 'Cashy', 'vukalex', 'vukalex007'];
 
@@ -32,6 +32,11 @@ export default {
                 </div>
                 <h3>Edit profile</h3>
                 <label>Name<input v-model="name" maxlength="40"></label>
+                <div class="account-code">
+                    <p>Already on the lists? Don't create a new name: send this account code to an admin on Discord.</p>
+                    <code v-if="showCode">{{ userId }}</code>
+                    <button @click="showCode = !showCode">{{ showCode ? 'Hide' : 'Show' }} account code</button>
+                </div>
                 <label>Country<select v-model="country">
                     <option value="">None</option>
                     <option v-for="c in countries" :value="c.code">{{ c.name }}</option>
@@ -41,14 +46,8 @@ export default {
                 <label>Discord username<input v-model="discord" maxlength="40"></label>
                 <button class="account-primary" @click="save">Save profile</button>
                 <button @click="logout">Log out</button>
-                <div class="account-code">
-                    <p>Already on the lists? Don't create a new name: send this account code to an admin on Discord.</p>
-                    <code v-if="showCode">{{ userId }}</code>
-                    <button @click="showCode = !showCode">{{ showCode ? 'Hide' : 'Show' }} account code</button>
-                </div>
             </section>
             <section class="account-main">
-                <h2>Stats</h2>
                 <p v-if="loadingStats">Loading...</p>
                 <p v-else-if="!stats.length">No records or verifications yet.</p>
                 <article v-for="s in stats" :key="s.id" class="account-list">
@@ -56,7 +55,7 @@ export default {
                     <div class="account-numbers">
                         <p><strong>{{ s.rank ? '#' + s.rank : '-' }}</strong>Rank</p>
                         <p><strong>{{ localize(s.points) }}</strong>Points</p>
-                        <p><strong>{{ s.records }}</strong>Records</p>
+                        <p><strong>{{ s.records }}</strong>Completed</p>
                         <p><strong>{{ s.verified }}</strong>Verified</p>
                     </div>
                     <p>Hardest: #{{ s.hardest.rank }} - {{ s.hardest.level }}</p>
