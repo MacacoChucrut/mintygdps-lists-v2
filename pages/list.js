@@ -2,6 +2,7 @@ import { embed } from "../js/utils.js";
 import { score } from "../js/utils.js";
 import { fetchEditors, fetchList } from "../js/content.js";
 import { SUPABASE_URL, SUPABASE_KEY } from "../js/supabase-config.js";
+import { readSession, getToken } from "../js/session.js";
 
 import Spinner from "../js/spinner.js";
 import LevelAuthors from "../js/levelauthors.js";
@@ -31,12 +32,23 @@ export default {
             <div class="list-container">
             
                 <div class="search-container">
-                    <input 
-                        v-model="searchQuery"
-                        type="text"
-                        placeholder="Search levels..."
-                        class="search-input"
-                    />
+                    <div class="search-row">
+                        <input v-model="searchQuery" type="text" placeholder="Search levels..." class="search-input"/>
+                    </div>
+                    <div class="list-filters">
+                        <label>Difficulty
+                            <select v-model="difficultyFilter">
+                                <option value="">All difficulties</option>
+                                <option v-for="difficulty in difficultyOptions" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
+                            </select>
+                        </label>
+                        <label>Tag
+                            <select v-model="tagFilter">
+                                <option value="">All tags</option>
+                                <option v-for="tag in tagOptions" :key="tag" :value="tag">{{ tag }}</option>
+                            </select>
+                        </label>
+                    </div>
                 </div>
 
                 <div class="list-scroll">
@@ -61,7 +73,7 @@ export default {
                                 </td>
 
                                 <td class="level"
-                                    :class="{ 'active': selected === item.originalIndex, 'error': !item.data }"
+                                    :class="{ 'active': selected === item.originalIndex, 'error': !item.data, 'completed': isCompleted(item.data) }"
                                     :style="{'--outline-color': getRankColor(item.originalIndex + 1) || 'var(--color-on-background)'}">
 
                                     <button 
@@ -140,6 +152,10 @@ export default {
                             <div class="type-title-sm">ID</div>
                             <p>{{ level.id }}</p>
                         </li>
+                        <li v-if="level.difficulty">
+                            <div class="type-title-sm">Difficulty</div>
+                            <p>{{ level.difficulty }}</p>
+                        </li>
                         <li v-if="level.fps">
                             <div class="type-title-sm">FPS</div>
                             <p>{{ level.fps }}</p>
@@ -159,11 +175,8 @@ export default {
                     <table class="records">
                         <tr v-for="record in level.records" class="record">
                             <td class="user">
-                                <a :href="record.link"
-                                   target="_blank"
-                                   class="type-label-lg"
-                                   :class="{ 'has-video': record.link && record.link.trim() !== '' && record.link.trim() !== '#' }">
-                                   
+                                <a v-if="hasRecordVideo(record.link)" :href="record.link" target="_blank"
+                                   rel="noopener noreferrer" class="type-label-lg has-video">
                                     • <img v-if="countries[record.user.toLowerCase()]"
                                         :src="'https://flagcdn.com/24x18/' + countries[record.user.toLowerCase()].toLowerCase() + '.png'"
                                         :alt="countries[record.user.toLowerCase()]"
@@ -171,6 +184,14 @@ export default {
                                         style="display:inline-block; vertical-align:middle; margin:0 6px">
                                     {{ record.user }}
                                 </a>
+                                <span v-else class="type-label-lg no-record-video" title="No video available">
+                                    • <img v-if="countries[record.user.toLowerCase()]"
+                                        :src="'https://flagcdn.com/24x18/' + countries[record.user.toLowerCase()].toLowerCase() + '.png'"
+                                        :alt="countries[record.user.toLowerCase()]"
+                                        :title="countries[record.user.toLowerCase()]"
+                                        style="display:inline-block; vertical-align:middle; margin:0 6px">
+                                    {{ record.user }} <small class="video-unavailable">(no video)</small>
+                                </span>
                             </td>
                         </tr>
                     </table>
@@ -194,11 +215,34 @@ export default {
         errors: [],
         toggledShowcase: false,
         countries: {},
+        showFilters: false,
+        difficultyFilter: "",
+        tagFilter: "",
+        completedLevelPaths: [],
+        verifiedLevelPaths: [],
     }),
 
     computed: {
         level() {
             return this.list[this.selected]?.[0];
+        },
+
+        allTags() {
+            return [...new Set(
+                this.list.flatMap(([level]) => level?.tags || [])
+            )].filter(Boolean).sort((a, b) => a.localeCompare(b));
+        },
+
+        difficultyOptions() {
+            return [...new Set(
+                this.list
+                    .map(([level]) => level?.difficulty)
+                    .filter(Boolean)
+            )].sort((a, b) => a.localeCompare(b));
+        },
+
+        tagOptions() {
+            return this.allTags;
         },
 
         video() {
@@ -228,9 +272,9 @@ export default {
     },
 
     watch: {
-        searchQuery() {
-            this.applyFilter();
-        }
+        searchQuery() { this.applyFilter(); },
+        difficultyFilter() { this.applyFilter(); },
+        tagFilter() { this.applyFilter(); }
     },
 
     async mounted() {
@@ -251,12 +295,50 @@ export default {
 
         this.loading = false;
         this.loadCountries();
+        this.loadCompletedLevels();
     },
 
     methods: {
         embed,
         score,
         getRankColor,
+
+        async loadCompletedLevels() {
+            try {
+                const session = readSession("userSession");
+                if (!session?.userId) return;
+                const token = await getToken("userSession");
+                if (!token) return;
+                const response = await fetch(
+                    `${SUPABASE_URL}/rest/v1/players?user_id=eq.${encodeURIComponent(session.userId)}&select=name`,
+                    { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` } }
+                );
+                if (!response.ok) return;
+                const [player] = await response.json();
+                if (!player?.name) return;
+                const name = player.name.toLowerCase();
+                this.completedLevelPaths = this.list
+                    .filter(([level]) => level?.records?.some(record => record.user?.toLowerCase() === name))
+                    .map(([level]) => level.path);
+
+                this.verifiedLevelPaths = this.list
+                    .filter(([level]) => level?.verifier?.toLowerCase() === name)
+                    .map(([level]) => level.path);
+            } catch (error) {
+                console.warn("Could not load completed levels for this account.", error);
+            }
+        },
+
+        isCompleted(level) {
+            return !!level?.path && (
+                this.completedLevelPaths.includes(level.path) ||
+                this.verifiedLevelPaths.includes(level.path)
+            );
+        },
+
+        hasRecordVideo(link) {
+            return typeof link === "string" && /^https?:\/\//i.test(link.trim()) && link.trim() !== "#";
+        },
 
         async loadCountries() {
             try {
@@ -272,62 +354,42 @@ export default {
         },
 
         applyFilter() {
-    const q = this.searchQuery.trim().toLowerCase();
+            const q = this.searchQuery.trim().toLowerCase();
+            const isNumberSearch = /^\\d+$/.test(q);
+            const isHashNumberSearch = /^#\\d+$/.test(q);
+            const isTagSearch = /^#.+/.test(q);
+            const desiredExactIndex = isHashNumberSearch ? parseInt(q.slice(1), 10) - 1 : null;
 
-    if (!q) {
-        this.filteredList = this.list.map((entry, index) => ({
-            data: entry[0],
-            error: entry[1],
-            originalIndex: index
-        }));
-        return;
-    }
+            this.filteredList = this.list
+                .map((entry, index) => ({ data: entry[0], error: entry[1], originalIndex: index }))
+                .filter(item => {
+                    const level = item.data;
+                    if (!level) return !q && !this.difficultyFilter && !this.tagFilter;
+                    if (desiredExactIndex !== null && item.originalIndex !== desiredExactIndex) return false;
 
-    const isNumberSearch = /^\d+$/.test(q);
-    const isHashNumberSearch = /^#\d+$/.test(q);
-    const isTagSearch = /^#.+/.test(q);
+                    if (q && desiredExactIndex === null) {
+                        if (isTagSearch) {
+                            const tagQuery = q.slice(1).trim();
+                            if (!level.tags?.some(tag => tag.toLowerCase().includes(tagQuery))) return false;
+                        } else {
+                            const matchesNumber = isNumberSearch && (item.originalIndex + 1).toString().includes(q);
+                            const matchesName = level.name.toLowerCase().includes(q);
+                            if (!matchesNumber && !matchesName) return false;
+                        }
+                    }
+                    if (
+                        this.difficultyFilter &&
+                        level.difficulty?.toLowerCase() !==
+                        this.difficultyFilter.toLowerCase()
+                    ) return false;
 
-    let desiredExactIndex = null;
-
-    if (isHashNumberSearch) {
-        desiredExactIndex = parseInt(q.slice(1), 10) - 1;
-    }
-
-    this.filteredList = this.list
-        .map((entry, index) => ({
-            data: entry[0],
-            error: entry[1],
-            originalIndex: index
-        }))
-        .filter(item => {
-
-            if (desiredExactIndex !== null) {
-                return item.originalIndex === desiredExactIndex;
-            }
-
-            if (isTagSearch) {
-                const tagQuery = q.slice(1).trim();
-
-                return (
-                    item.data &&
-                    Array.isArray(item.data.tags) &&
-                    item.data.tags.some(tag =>
-                        tag.toLowerCase().includes(tagQuery)
-                    )
-                );
-            }
-
-            if (isNumberSearch) {
-                const pos = (item.originalIndex + 1).toString();
-
-                if (pos.includes(q)) return true;
-            }
-
-            return (
-                item.data &&
-                item.data.name.toLowerCase().includes(q)
-            );
-        });
+                    if (
+                        this.tagFilter &&
+                        !level.tags?.some(tag =>
+                            tag.toLowerCase() === this.tagFilter.toLowerCase()
+                        )) return false;
+                    return true;
+                });
         }
     }
 };

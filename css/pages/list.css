@@ -38,6 +38,15 @@
     outline: 1px solid var(--outline-color);
 }
 
+.list .level.completed button {
+    background: #003a0a;
+}
+
+.page-list .list .level.completed button:hover,
+.page-list .list .level.completed.active button {
+    outline: 1px solid #00a31b;
+}
+
 .page-list .list .level.active button {
     outline: 1px solid var(--outline-color);
 }
@@ -78,16 +87,16 @@
     gap: 1rem;
 }
 
-.page-list .level-container .level .records {
+.level-container .level .records {
     table-layout: fixed;
 }
 
-.page-list .level-container .level .records tr td:not(:last-child) {
+.level .records tr td:not(:last-child) {
     padding-right: 1rem;
 }
 
-.page-list .level-container .level .records .percent,
-.page-list .level-container .level .records .user {
+.level .records .percent,
+.level .records .user {
     padding-block: 1rem;
 }
 
@@ -95,15 +104,26 @@
     text-decoration: underline;
 }
 
-.records .user:hover {
+.records .user a:hover {
     text-decoration: underline;
 }
 
-.page-list .level-container .level .records .user {
+.records .user .no-record-video {
+    opacity: .68;
+    cursor: default;
+}
+
+.records .user .video-unavailable {
+    font-size: .72em;
+    opacity: .7;
+    font-weight: normal;
+}
+
+.level-container .level .records .user {
     width: 100%;
 }
 
-.page-list .level-container .level .records .percent {
+.level-container .level .records .percent {
     text-align: end;
 }
 
@@ -156,5 +176,26 @@
     outline: solid 1px rgba(255, 255, 255, .3);
     background: none;
     box-sizing: border-box;
-    margin-bottom: 2rem;
+}
+
+.page-list .list-filters {
+    display: flex;
+    gap: .8rem;
+    padding: 1rem;
+    margin: 1rem 0;
+}
+
+.page-list .list-filters label {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.page-list .list-filters select {
+    padding: .8rem;
+    border: none;
+    border-radius: 6px;
+    background: var(--color-background);
+    color: var(--color-on-background);
+    margin-top: 8px;
 }

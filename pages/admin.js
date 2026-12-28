@@ -3,9 +3,10 @@ import { COUNTRIES } from '../js/countries.js';
 import { readSession, saveSession, getToken, endSession } from '../js/session.js';
 
 const LISTS = ['demonlist', 'pemonlist', 'challengelist', 'unratedlist', 'impossiblelist'];
+const DIFFICULTIES = ['Easy', 'Medium', 'Hard', 'Insane', 'Extreme'];
 const FIELDS = { name: 'Name', gd_id: 'ID', creators: 'Creators (comma separated)', verifier: 'Verifier',
-    verification: 'Verification video (YouTube and Medal only)', showcase: 'Showcase', fps: 'FPS', world_record: 'World record',
-    initial_placement: 'Initial placement', tags: 'Tags (comma separated)' };
+    verification: 'Verification video (YouTube and Medal only)', showcase: 'Showcase', difficulty: 'Difficulty', initial_placement: 'Initial placement',
+    fps: 'FPS', world_record: 'World record', tags: 'Tags (comma separated)'};
 const split = (t) => String(t).split(',').map((x) => x.trim()).filter(Boolean);
 
 export default {
@@ -46,7 +47,15 @@ export default {
                 <button @click="form = null">Go back</button>
                 <label>List<select v-model="form.list"><option v-for="l in lists">{{ l }}</option></select></label>
                 <label>Position #<input v-model.number="form.rank" type="number" min="1"></label>
-                <label v-for="(text, key) in fields">{{ text }} <input v-model="form[key]"></label>
+                <label v-for="(text, key) in fields">
+                    {{ text }}
+                    <select v-if="key === 'difficulty'" v-model="form[key]">
+                        <option v-for="d in difficulties" :value="d">
+                            {{ d }}
+                        </option>
+                    </select>
+                    <input v-else v-model="form[key]">
+                </label>
                 <button @click="saveLevel">Save</button>
                 <template v-if="form.id">
                     <button @click="remove('levels')">Remove level</button>
@@ -88,7 +97,7 @@ export default {
 
     data: () => ({
         token: readSession('adminSession')?.access, email: '', password: '', msg: '',
-        lists: LISTS, fields: FIELDS, list: 'demonlist', tab: 'levels', search: '',
+        lists: LISTS, difficulties: DIFFICULTIES, fields: FIELDS, list: 'demonlist', tab: 'levels', search: '',
         levels: [], packs: [], players: [], code: '', countries: COUNTRIES, form: null, record: { username: '', link: '' },
     }),
     computed: {
@@ -98,7 +107,6 @@ export default {
         },
     },
     watch: {
-        // New levels: initial placement follows the position unless edited by hand
         'form.rank'(rank, oldRank) {
             const f = this.form;
             if (!f || f.id) return;
@@ -108,7 +116,6 @@ export default {
         },
     },
     watch: {
-        // New levels: initial placement follows the position unless edited by hand
         'form.rank'(rank, old) {
             if (this.form && !this.form.id && this.form.initial_placement === `#${old}`) {
                 this.form.initial_placement = `#${rank}`;
@@ -210,7 +217,6 @@ export default {
             const next = others[i]?.position;
             body.position = prev === undefined ? (next ?? 2) - 1 : next === undefined ? prev + 1 : (prev + next) / 2;
 
-            // Keep the default in sync if the position was out of range
             if (!f.id && body.initial_placement === `#${f.rank}`) body.initial_placement = `#${i + 1}`;
 
             if (!f.id) body.path = f.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || `level_${Date.now()}`;
