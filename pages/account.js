@@ -33,7 +33,7 @@ export default {
                 <h3>Edit profile</h3>
                 <label>Name<input v-model="name" maxlength="40"></label>
                 <div class="account-code">
-                    <p>Already on the lists? Don't create a new name: send this account code to an admin on Discord.</p>
+                    <p>Already on the lists? Don't use a new name, send this account code to a List Moderator on Discord.</p>
                     <code v-if="showCode">{{ userId }}</code>
                     <button @click="showCode = !showCode">{{ showCode ? 'Hide' : 'Show' }} account code</button>
                 </div>
