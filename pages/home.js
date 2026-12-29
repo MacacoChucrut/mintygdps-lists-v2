@@ -132,7 +132,7 @@ export default {
             id: "challenge",
             name: "Challenge List",
             rules: [
-                "Video proof is required for <strong>Top 50 Challenges.</strong>",
+                "Video proof is required for <strong>Top 40 Challenges.</strong>",
                 "Levels can last up to 29 seconds.",
                 "Levels determined to be low effort and considered to not have any distinctive or creative quality, will likely not be added to the list.",
                 "Random Triggers are allowed as long as all outcomes are of equal difficulty. They may not affect the gameplay or visual difficulty.",
