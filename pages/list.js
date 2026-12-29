@@ -48,6 +48,13 @@ export default {
                                 <option v-for="tag in tagOptions" :key="tag" :value="tag">{{ tag }}</option>
                             </select>
                         </label>
+                        <label v-if="isLinked">Completions
+                            <select v-model="completionFilter">
+                                <option value="">All levels</option>
+                                <option value="completed">Completed</option>
+                                <option value="uncompleted">Uncompleted</option>
+                            </select>
+                        </label>
                     </div>
                 </div>
 
@@ -80,6 +87,12 @@ export default {
                                         @click="selected = item.originalIndex"
                                         :style="{ color: getRankColor(item.originalIndex + 1) || 'inherit' }"
                                     >
+                                        <img v-if="item.data?.difficulty"
+                                            :src="difficultyFace(item.data.difficulty)"
+                                            :alt="item.data.difficulty"
+                                            :title="item.data.difficulty"
+                                            class="difficulty-face"
+                                            loading="lazy">
                                         <span class="type-label-lg">
                                             {{ item.data?.name || \`Error (\${item.error}.json)\` }}
                                         </span>
@@ -181,7 +194,8 @@ export default {
                                         :src="'https://flagcdn.com/24x18/' + countries[record.user.toLowerCase()].toLowerCase() + '.png'"
                                         :alt="countries[record.user.toLowerCase()]"
                                         :title="countries[record.user.toLowerCase()]"
-                                        style="display:inline-block; vertical-align:middle; margin:0 6px">
+                                        style="display:inline-block; vertical-align:middle; margin:0 6px"
+                                        loading="lazy">
                                     {{ record.user }}
                                 </a>
                                 <span v-else class="type-label-lg no-record-video" title="No video available">
@@ -220,6 +234,8 @@ export default {
         tagFilter: "",
         completedLevelPaths: [],
         verifiedLevelPaths: [],
+        completionFilter: "",
+        isLinked: false,
     }),
 
     computed: {
@@ -274,7 +290,8 @@ export default {
     watch: {
         searchQuery() { this.applyFilter(); },
         difficultyFilter() { this.applyFilter(); },
-        tagFilter() { this.applyFilter(); }
+        tagFilter() { this.applyFilter(); },
+        completionFilter() { this.applyFilter(); }
     },
 
     async mounted() {
@@ -303,6 +320,10 @@ export default {
         score,
         getRankColor,
 
+        difficultyFace(difficulty) {
+            return `assets/difficulties/${difficulty.trim().toLowerCase()}.png`;
+        },
+
         async loadCompletedLevels() {
             try {
                 const session = readSession("userSession");
@@ -317,6 +338,7 @@ export default {
                 const [player] = await response.json();
                 if (!player?.name) return;
                 const name = player.name.toLowerCase();
+                this.isLinked = true;
                 this.completedLevelPaths = this.list
                     .filter(([level]) => level?.records?.some(record => record.user?.toLowerCase() === name))
                     .map(([level]) => level.path);
@@ -355,8 +377,8 @@ export default {
 
         applyFilter() {
             const q = this.searchQuery.trim().toLowerCase();
-            const isNumberSearch = /^\\d+$/.test(q);
-            const isHashNumberSearch = /^#\\d+$/.test(q);
+            const isNumberSearch = /^\d+$/.test(q);
+            const isHashNumberSearch = /^#\d+$/.test(q);
             const isTagSearch = /^#.+/.test(q);
             const desiredExactIndex = isHashNumberSearch ? parseInt(q.slice(1), 10) - 1 : null;
 
@@ -388,6 +410,8 @@ export default {
                         !level.tags?.some(tag =>
                             tag.toLowerCase() === this.tagFilter.toLowerCase()
                         )) return false;
+                    if (this.completionFilter &&
+                        this.isCompleted(level) !== (this.completionFilter === "completed")) return false;
                     return true;
                 });
         }

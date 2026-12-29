@@ -56,6 +56,7 @@ export default {
                                             v-if="level.thumbnail"
                                             :src="level.thumbnail"
                                             class="level-thumb"
+                                            loading="lazy"
                                         >
 
                                         <span class="level-name">

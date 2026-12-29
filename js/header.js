@@ -38,7 +38,7 @@ export default {
     template: `
         <header>
             <router-link to="/" class="header-brand">
-                <img src="/list_icon.png">
+                <img src="assets/icon.png">
                 <h1>{{ headerTitle }}</h1>
             </router-link>
 
