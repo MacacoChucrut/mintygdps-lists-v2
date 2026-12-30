@@ -256,7 +256,7 @@ export default {
         allTags() {
             return [...new Set(
                 this.list.flatMap(([level]) => level?.tags || [])
-            )].filter(Boolean).sort((a, b) => DIFFICULTY_ORDER.indexOf(a.toLowerCase()) - DIFFICULTY_ORDER.indexOf(b.toLowerCase()))
+            )].filter(Boolean).sort((a, b) => a.localeCompare(b));
         },
 
         difficultyOptions() {
@@ -264,7 +264,7 @@ export default {
                 this.list
                     .map(([level]) => level?.difficulty)
                     .filter(Boolean)
-            )].sort((a, b) => a.localeCompare(b));
+            )].sort((a, b) => DIFFICULTY_ORDER.indexOf(slug(a)) - DIFFICULTY_ORDER.indexOf(slug(b)));
         },
 
         tagOptions() {
