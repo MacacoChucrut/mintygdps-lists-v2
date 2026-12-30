@@ -4,9 +4,11 @@ import { readSession, saveSession, getToken, endSession } from '../js/session.js
 
 const LISTS = ['demonlist', 'pemonlist', 'challengelist', 'unratedlist', 'impossiblelist'];
 const DIFFICULTIES = ['Easy', 'Normal', 'Hard', 'Harder', 'Insane', 'Easy Demon', 'Medium Demon', 'Hard Demon', 'Insane Demon', 'Extreme Demon'];
-const FIELDS = { name: 'Name', gd_id: 'ID', creators: 'Creators (comma separated)', verifier: 'Verifier',
+const FIELDS = { name: 'Name', gd_id: 'ID', creators: 'Creators (comma separated)', verifier: 'Verifier', verifier_enjoyment: 'Verifier enjoyment (0-10)',
     verification: 'Verification video (YouTube and Medal only)', showcase: 'Showcase (optional)', difficulty: 'Difficulty', main_servers_id: 'Main servers ID',
     initial_placement: 'Initial placement', fps: 'FPS (challenge/unrated list)', world_record: 'World record (impossible list)', tags: 'Tags (comma separated)'};
+// Empty means "not rated"; a comma works as decimal separator too
+const toRating = (t) => String(t ?? '').trim() === '' ? null : Number(String(t).replace(',', '.'));
 const split = (t) => String(t).split(',').map((x) => x.trim()).filter(Boolean);
 
 export default {
@@ -62,10 +64,13 @@ export default {
                     <hr>
                     <h3>Records</h3>
                     <p v-for="r in form.records" :key="r.id">
-                        {{ r.username }} - {{ r.link }} <button @click="removeRecord(r)">Remove</button>
+                        {{ r.username }} - {{ r.link }}
+                        <label>Enjoyment (0-10)<input :value="r.enjoyment" @change="setEnjoyment(r, $event.target.value)"></label>
+                        <button @click="removeRecord(r)">Remove</button>
                     </p>
                     <label>User<input v-model="record.username"></label>
                     <label>Link<input v-model="record.link"></label>
+                    <label>Enjoyment (0-10)<input v-model="record.enjoyment"></label>
                     <button @click="addRecord">Add record</button>
                 </template>
             </div>
@@ -98,7 +103,7 @@ export default {
     data: () => ({
         token: readSession('adminSession')?.access, email: '', password: '', msg: '',
         lists: LISTS, difficulties: DIFFICULTIES, fields: FIELDS, list: 'demonlist', tab: 'levels', search: '',
-        levels: [], packs: [], players: [], code: '', countries: COUNTRIES, form: null, record: { username: '', link: '' },
+        levels: [], packs: [], players: [], code: '', countries: COUNTRIES, form: null, record: { username: '', link: '', enjoyment: '' },
     }),
     computed: {
         shown() {
@@ -200,6 +205,7 @@ export default {
             body.gd_id = Number(f.gd_id) || null;
             body.creators = split(f.creators);
             body.tags = split(f.tags);
+            body.verifier_enjoyment = toRating(f.verifier_enjoyment);
 
             const others = (await this.api(`/rest/v1/levels?list=eq.${f.list}&select=id,position&order=position.asc,id.asc`))
                 .filter((l) => l.id !== f.id);
@@ -234,10 +240,17 @@ export default {
             const username = this.record.username.trim();
             if (!username) return;
             const [row] = await this.api('/rest/v1/records', 'POST',
-                { level_id: this.form.id, username, link: this.record.link.trim() || '#' });
+                { level_id: this.form.id, username, link: this.record.link.trim() || '#',
+                    enjoyment: toRating(this.record.enjoyment) });
             this.form.records.push(row);
             this.levels.find((l) => l.id === this.form.id).records = this.form.records;
-            this.record = { username: '', link: '' };
+            this.record = { username: '', link: '', enjoyment: '' };
+        },
+        async setEnjoyment(r, value) {
+            const enjoyment = toRating(value);
+            await this.api(`/rest/v1/records?id=eq.${r.id}`, 'PATCH', { enjoyment });
+            r.enjoyment = enjoyment;
+            this.msg = `Enjoyment saved for ${r.username}.`;
         },
         async removeRecord(r) {
             if (!window.confirm(`Remove ${r.username}'s record?`)) return;

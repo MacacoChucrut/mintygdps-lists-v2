@@ -171,6 +171,11 @@ export default {
                             <p>{{ score(selected + 1) }}</p>
                         </li>
                         <li>
+                            <div class="type-title-sm">Enjoyment</div>
+                            <p>{{ enjoyment ? enjoyment.average + ' / 10' : 'N/A' }}</p>
+                            <small v-if="enjoyment">{{ enjoyment.count }} {{ enjoyment.count === 1 ? 'rating' : 'ratings' }}</small>
+                        </li>
+                        <li>
                             <div class="type-title-sm">ID</div>
                             <p>{{ level.id }}</p>
                         </li>
@@ -252,6 +257,17 @@ export default {
     }),
 
     computed: {
+        // Average of the verifier's and every victor's rating
+        enjoyment() {
+            if (!this.level) return null;
+            const ratings = [this.level.verifier_enjoyment, ...this.level.records.map(r => r.enjoyment)]
+                .filter(value => value !== null && value !== undefined && value !== '')
+                .map(Number);
+            if (!ratings.length) return null;
+            const total = ratings.reduce((sum, value) => sum + value, 0);
+            return { average: Math.round(total / ratings.length * 10) / 10, count: ratings.length };
+        },
+
         level() {
             return this.list[this.selected]?.[0];
         },
