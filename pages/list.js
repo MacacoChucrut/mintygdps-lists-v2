@@ -45,10 +45,12 @@ export default {
                             </select>
                         </label>
                         <details class="tag-filter">
-                            <summary>Tags {{ tagFilters.length ? '(' + tagFilters.length + ')' : '' }}</summary>
-                            <label v-for="tag in tagOptions" :key="tag">
-                                <input type="checkbox" :value="tag" v-model="tagFilters"> {{ tag }}
-                            </label>
+                            <summary>Tags</summary>
+                            <div class="tag-options">
+                                <label v-for="tag in tagOptions" :key="tag">
+                                    <input type="checkbox" :value="tag" v-model="tagFilters"> {{ tag }}
+                                </label>
+                            </div>
                         </details>
                         <label v-if="isLinked">Completions
                             <select v-model="completionFilter">
