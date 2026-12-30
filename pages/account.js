@@ -48,7 +48,7 @@ export default {
             </section>
             <section class="account-main">
                 <article v-if="ratings.length" class="account-list">
-                    <h3>My enjoyment (0-100)</h3>
+                    <h3>My Enjoyment Ratings (0-100)</h3>
                     <input v-model="ratingSearch" placeholder="Search level...">
                     <div style="max-height:20rem; overflow-y:auto; padding:4px">
                         <label v-for="r in shownRatings" :key="r.verification + '-' + r.id" style="margin-bottom:1rem">
