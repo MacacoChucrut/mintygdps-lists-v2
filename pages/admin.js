@@ -3,7 +3,7 @@ import { COUNTRIES } from '../js/countries.js';
 import { readSession, saveSession, getToken, endSession } from '../js/session.js';
 
 const LISTS = ['demonlist', 'pemonlist', 'challengelist', 'unratedlist', 'impossiblelist'];
-const DIFFICULTIES = ['Easy', 'Medium', 'Hard', 'Insane', 'Extreme'];
+const DIFFICULTIES = ['Easy Demon', 'Medium Demon', 'Hard Demon', 'Insane Demon', 'Extreme Demon'];
 const FIELDS = { name: 'Name', gd_id: 'ID', creators: 'Creators (comma separated)', verifier: 'Verifier',
     verification: 'Verification video (YouTube and Medal only)', showcase: 'Showcase', difficulty: 'Difficulty', initial_placement: 'Initial placement',
     fps: 'FPS', world_record: 'World record', tags: 'Tags (comma separated)'};
