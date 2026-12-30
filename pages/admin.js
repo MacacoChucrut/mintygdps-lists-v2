@@ -7,7 +7,7 @@ const DIFFICULTIES = ['Easy', 'Normal', 'Hard', 'Harder', 'Insane', 'Easy Demon'
 const FIELDS = { name: 'Name', gd_id: 'ID', creators: 'Creators (comma separated)', verifier: 'Verifier', verifier_enjoyment: 'Verifier enjoyment (0-100)',
     verification: 'Verification video (YouTube and Medal only)', showcase: 'Showcase (optional)', difficulty: 'Difficulty', main_servers_id: 'Main servers ID',
     initial_placement: 'Initial placement', fps: 'FPS (challenge/unrated list)', world_record: 'World record (impossible list)', tags: 'Tags (comma separated)'};
-
+// Empty means "not rated"; a comma works as decimal separator too
 const toRating = (t) => String(t ?? '').trim() === '' ? null : Number(String(t).replace(',', '.'));
 const split = (t) => String(t).split(',').map((x) => x.trim()).filter(Boolean);
 
@@ -63,11 +63,15 @@ export default {
                     <button @click="remove('levels')">Remove level</button>
                     <hr>
                     <h3>Records</h3>
-                    <p v-for="r in form.records" :key="r.id">
-                        {{ r.username }} - {{ r.link }}
-                        <label>Enjoyment (0-100)<input :value="r.enjoyment" @change="setEnjoyment(r, $event.target.value)"></label>
+                    <div v-for="r in form.records" :key="r.id">
+                        <label>User<input v-model="r.username"></label>
+                        <label>Link<input v-model="r.link"></label>
+                        <label>Enjoyment (0-100)<input v-model="r.enjoyment"></label>
+                        <button @click="saveRecord(r)">Save record</button>
                         <button @click="removeRecord(r)">Remove</button>
-                    </p>
+                        <hr>
+                    </div>
+                    <h3>New record</h3>
                     <label>User<input v-model="record.username"></label>
                     <label>Link<input v-model="record.link"></label>
                     <label>Enjoyment (0-100)<input v-model="record.enjoyment"></label>
@@ -247,11 +251,14 @@ export default {
             this.levels.find((l) => l.id === this.form.id).records = this.form.records;
             this.record = { username: '', link: '', enjoyment: '' };
         },
-        async setEnjoyment(r, value) {
-            const enjoyment = toRating(value);
-            await this.api(`/rest/v1/records?id=eq.${r.id}`, 'PATCH', { enjoyment });
-            r.enjoyment = enjoyment;
-            this.msg = `Enjoyment saved for ${r.username}.`;
+        async saveRecord(r) {
+            const username = String(r.username).trim();
+            if (!username) { this.msg = 'User missing.'; return; }
+            const [row] = await this.api(`/rest/v1/records?id=eq.${r.id}`, 'PATCH', {
+                username, link: String(r.link).trim() || '#', enjoyment: toRating(r.enjoyment),
+            });
+            Object.assign(r, row);
+            this.msg = `Record of ${r.username} saved.`;
         },
         async removeRecord(r) {
             if (!window.confirm(`Remove ${r.username}'s record?`)) return;

@@ -47,6 +47,16 @@ export default {
                 <button @click="logout">Log out</button>
             </section>
             <section class="account-main">
+                <article v-if="ratings.length" class="account-list">
+                    <h3>My enjoyment (0-100)</h3>
+                    <input v-model="ratingSearch" placeholder="Search level...">
+                    <div style="max-height:20rem; overflow-y:auto; padding:4px">
+                        <label v-for="r in shownRatings" :key="r.verification + '-' + r.id" style="margin-bottom:1rem">
+                            {{ r.level }} · {{ lists[r.list] }}{{ r.verification ? ' (verified)' : '' }}
+                            <input type="number" min="0" max="100" :value="r.enjoyment" @change="saveRating(r, $event.target.value)">
+                        </label>
+                    </div>
+                </article>
                 <p v-if="loadingStats">Loading...</p>
                 <p v-else-if="!stats.length">No records or verifications yet.</p>
                 <article v-for="s in stats" :key="s.id" class="account-list">
@@ -68,7 +78,14 @@ export default {
         token: readSession('userSession')?.access, userId: readSession('userSession')?.userId,
         email: '', password: '', msg: '', playerId: null, name: '', country: '', countries: COUNTRIES,
         showCode: false, bio: '', youtube: '', discord: '', stats: [], loadingStats: false,
+        ratings: [], ratingSearch: '', lists: LISTS,
     }),
+    computed: {
+        shownRatings() {
+            const q = this.ratingSearch.trim().toLowerCase();
+            return this.ratings.filter((r) => r.level.toLowerCase().includes(q));
+        },
+    },
     mounted() { if (this.token) this.load(); },
     methods: {
         localize,
@@ -149,6 +166,7 @@ export default {
             this.bio = player?.bio ?? '';
             this.youtube = player?.youtube ?? '';
             this.discord = player?.discord ?? '';
+            this.ratings = player ? await this.api('/rest/v1/rpc/my_ratings', 'POST', {}) : [];
             if (player) this.loadStats(player.name);
         },
         async save() {
@@ -163,10 +181,21 @@ export default {
             this.msg = 'Profile saved. Reload the page to see it on the lists.';
             this.loadStats(player.name);
         },
+        async saveRating(r, text) {
+            const value = text === '' ? null : Number(text);
+            if (value !== null && !(value >= 0 && value <= 100)) {
+                this.msg = 'Enjoyment must be between 0 and 100.';
+                return;
+            }
+            await this.api('/rest/v1/rpc/set_my_rating', 'POST', { verification: r.verification, target: r.id, value });
+            r.enjoyment = value;
+            this.msg = `Enjoyment saved for ${r.level}.`;
+        },
         logout() {
             endSession('userSession');
             this.token = null;
             this.showCode = false;
+            this.ratings = [];
         },
     },
 };
