@@ -7,7 +7,7 @@ const DIFFICULTIES = ['Easy', 'Normal', 'Hard', 'Harder', 'Insane', 'Easy Demon'
 const FIELDS = { name: 'Name', gd_id: 'ID', creators: 'Creators (comma separated)', verifier: 'Verifier', verifier_enjoyment: 'Verifier enjoyment (0-10)',
     verification: 'Verification video (YouTube and Medal only)', showcase: 'Showcase (optional)', difficulty: 'Difficulty', main_servers_id: 'Main servers ID',
     initial_placement: 'Initial placement', fps: 'FPS (challenge/unrated list)', world_record: 'World record (impossible list)', tags: 'Tags (comma separated)'};
-// Empty means "not rated"; a comma works as decimal separator too
+
 const toRating = (t) => String(t ?? '').trim() === '' ? null : Number(String(t).replace(',', '.'));
 const split = (t) => String(t).split(',').map((x) => x.trim()).filter(Boolean);
 
@@ -65,12 +65,12 @@ export default {
                     <h3>Records</h3>
                     <p v-for="r in form.records" :key="r.id">
                         {{ r.username }} - {{ r.link }}
-                        <label>Enjoyment (0-10)<input :value="r.enjoyment" @change="setEnjoyment(r, $event.target.value)"></label>
+                        <label>Enjoyment (0-100)<input :value="r.enjoyment" @change="setEnjoyment(r, $event.target.value)"></label>
                         <button @click="removeRecord(r)">Remove</button>
                     </p>
                     <label>User<input v-model="record.username"></label>
                     <label>Link<input v-model="record.link"></label>
-                    <label>Enjoyment (0-10)<input v-model="record.enjoyment"></label>
+                    <label>Enjoyment (0-100)<input v-model="record.enjoyment"></label>
                     <button @click="addRecord">Add record</button>
                 </template>
             </div>
