@@ -331,7 +331,7 @@ export default {
         getRankColor,
 
         difficultyFace(difficulty) {
-            return `assets/difficulties/${difficulty.trim().toLowerCase()}.png`;
+            return `assets/difficulties/${slug(difficulty)}.png`;
         },
 
         async loadCompletedLevels() {
