@@ -7,6 +7,8 @@ import { readSession, getToken } from "../js/session.js";
 import Spinner from "../js/spinner.js";
 import LevelAuthors from "../js/levelauthors.js";
 
+const DIFFICULTY_ORDER = ['easy', 'medium', 'hard', 'insane', 'extreme'];
+
 function getRankColor(rank) {
     if (rank === 1) return '#fd0';
     if (rank === 2) return '#bbb';
@@ -42,12 +44,12 @@ export default {
                                 <option v-for="difficulty in difficultyOptions" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
                             </select>
                         </label>
-                        <label>Tag
-                            <select v-model="tagFilter">
-                                <option value="">All tags</option>
-                                <option v-for="tag in tagOptions" :key="tag" :value="tag">{{ tag }}</option>
-                            </select>
-                        </label>
+                        <details class="tag-filter">
+                            <summary>Tags {{ tagFilters.length ? '(' + tagFilters.length + ')' : '' }}</summary>
+                            <label v-for="tag in tagOptions" :key="tag">
+                                <input type="checkbox" :value="tag" v-model="tagFilters"> {{ tag }}
+                            </label>
+                        </details>
                         <label v-if="isLinked">Completions
                             <select v-model="completionFilter">
                                 <option value="">All levels</option>
@@ -231,7 +233,7 @@ export default {
         countries: {},
         showFilters: false,
         difficultyFilter: "",
-        tagFilter: "",
+        tagFilters: [],
         completedLevelPaths: [],
         verifiedLevelPaths: [],
         completionFilter: "",
@@ -246,7 +248,7 @@ export default {
         allTags() {
             return [...new Set(
                 this.list.flatMap(([level]) => level?.tags || [])
-            )].filter(Boolean).sort((a, b) => a.localeCompare(b));
+            )].filter(Boolean).sort((a, b) => DIFFICULTY_ORDER.indexOf(a.toLowerCase()) - DIFFICULTY_ORDER.indexOf(b.toLowerCase()))
         },
 
         difficultyOptions() {
@@ -290,7 +292,7 @@ export default {
     watch: {
         searchQuery() { this.applyFilter(); },
         difficultyFilter() { this.applyFilter(); },
-        tagFilter() { this.applyFilter(); },
+        tagFilters() { this.applyFilter(); },
         completionFilter() { this.applyFilter(); }
     },
 
@@ -386,7 +388,7 @@ export default {
                 .map((entry, index) => ({ data: entry[0], error: entry[1], originalIndex: index }))
                 .filter(item => {
                     const level = item.data;
-                    if (!level) return !q && !this.difficultyFilter && !this.tagFilter;
+                    if (!level) return !q && !this.difficultyFilter && !this.tagFilters.length;
                     if (desiredExactIndex !== null && item.originalIndex !== desiredExactIndex) return false;
 
                     if (q && desiredExactIndex === null) {
@@ -405,11 +407,9 @@ export default {
                         this.difficultyFilter.toLowerCase()
                     ) return false;
 
-                    if (
-                        this.tagFilter &&
-                        !level.tags?.some(tag =>
-                            tag.toLowerCase() === this.tagFilter.toLowerCase()
-                        )) return false;
+                    if (!this.tagFilters.every(wanted =>
+                        level.tags?.some(tag => tag.toLowerCase() === wanted.toLowerCase())
+                    )) return false;
                     if (this.completionFilter &&
                         this.isCompleted(level) !== (this.completionFilter === "completed")) return false;
                     return true;
