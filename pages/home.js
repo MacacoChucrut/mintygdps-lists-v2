@@ -114,7 +114,7 @@ export default {
             name: "Demonlist",
             rules: [
                 "Video proof is required for <strong>Top 60 Demons.</strong>",
-                "If your record is in the Top 3, you must have raw footage with isolated clicks, uploaded in a downloadable format (e.g. Google Drive) and submitted along with your public video.",
+                "For Top 3 levels, you must provide raw footage with isolated clicks, uploaded in a downloadable format (e.g. Google Drive) and submitted along with your public video.",
                 "Only <strong>rated Classic Demons</strong> will be accepted onto the list."
             ]
         },
@@ -133,6 +133,7 @@ export default {
             name: "Challenge List",
             rules: [
                 "Video proof is required for <strong>Top 40 Challenges.</strong>",
+                "For the Top 1 challenge, you must provide raw footage with isolated clicks, uploaded in a downloadable format (e.g. Google Drive) and submitted along with your public video.",
                 "Levels can last up to 29 seconds.",
                 "Levels determined to be low effort and considered to not have any distinctive or creative quality, will likely not be added to the list.",
                 "Random Triggers are allowed as long as all outcomes are of equal difficulty. They may not affect the gameplay or visual difficulty.",
