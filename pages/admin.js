@@ -203,6 +203,7 @@ export default {
             const body = { list: f.list };
             for (const key in FIELDS) body[key] = f[key].trim();
             body.gd_id = Number(f.gd_id) || null;
+            body.main_servers_id = Number(f.main_servers_id) || null;
             body.creators = split(f.creators);
             body.tags = split(f.tags);
             body.verifier_enjoyment = toRating(f.verifier_enjoyment);
