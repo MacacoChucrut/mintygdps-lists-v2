@@ -7,7 +7,10 @@ import { readSession, getToken } from "../js/session.js";
 import Spinner from "../js/spinner.js";
 import LevelAuthors from "../js/levelauthors.js";
 
-const DIFFICULTY_ORDER = ['easy-demon', 'medium-demon', 'hard-demon', 'insane-demon', 'extreme-demon'];
+const DIFFICULTY_ORDER = ['auto', 'easy', 'normal', 'hard', 'harder', 'insane',
+    'easy-demon', 'medium-demon', 'hard-demon', 'insane-demon', 'extreme-demon'];
+
+const slug = (d) => d.trim().toLowerCase().replace(/\s+/g, '-');
 
 function getRankColor(rank) {
     if (rank === 1) return '#fd0';
