@@ -48,6 +48,22 @@
     margin-top: 8px;
 }
 
+.page-list .tag-filter {
+    flex: 1;
+}
+
+.page-list .tag-filter summary {
+    cursor: pointer;
+    padding: .8rem 0;
+}
+
+.list-filters .tag-filter label {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+}
+
 /* --------------------------------------------------------------------------------------------- LIST */
 
 .page-list .list .rank {
