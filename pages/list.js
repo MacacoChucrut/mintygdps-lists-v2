@@ -172,7 +172,7 @@ export default {
                         </li>
                         <li>
                             <div class="type-title-sm">Enjoyment</div>
-                            <p>{{ enjoyment ? enjoyment.average + ' / 10' : 'N/A' }}</p>
+                            <p>{{ enjoyment ? enjoyment.average + ' / 100' : 'N/A' }}</p>
                             <small v-if="enjoyment">{{ enjoyment.count }} {{ enjoyment.count === 1 ? 'rating' : 'ratings' }}</small>
                         </li>
                         <li>
@@ -257,7 +257,6 @@ export default {
     }),
 
     computed: {
-        // Average of the verifier's and every victor's rating
         enjoyment() {
             if (!this.level) return null;
             const ratings = [this.level.verifier_enjoyment, ...this.level.records.map(r => r.enjoyment)]
