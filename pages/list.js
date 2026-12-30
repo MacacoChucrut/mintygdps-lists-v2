@@ -7,7 +7,7 @@ import { readSession, getToken } from "../js/session.js";
 import Spinner from "../js/spinner.js";
 import LevelAuthors from "../js/levelauthors.js";
 
-const DIFFICULTY_ORDER = ['easy', 'medium', 'hard', 'insane', 'extreme'];
+const DIFFICULTY_ORDER = ['easy-demon', 'medium-demon', 'hard-demon', 'insane-demon', 'extreme-demon'];
 
 function getRankColor(rank) {
     if (rank === 1) return '#fd0';
