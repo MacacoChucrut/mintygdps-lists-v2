@@ -11,7 +11,7 @@ export async function fetchList(listName) {
 
     const query = new URLSearchParams({
         list: `eq.${listName}`,
-        select: '*,records(user:username,link)',
+        select: '*,records(user:username,link,enjoyment)',
         order: 'position.asc,id.asc',
         'records.order': 'id.asc', // oldest victor first
     });
