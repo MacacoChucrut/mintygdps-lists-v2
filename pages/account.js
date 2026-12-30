@@ -30,7 +30,6 @@ export default {
                     <p v-if="youtube.startsWith('https://')"><a :href="youtube" target="_blank">YouTube</a></p>
                     <p v-if="discord">Discord: {{ discord }}</p>
                 </div>
-                <h3>Edit profile</h3>
                 <label>Name<input v-model="name" maxlength="40"></label>
                 <div class="account-code">
                     <p>Already on the lists? Don't use a new name, send this account code to a List Moderator on Discord.</p>
