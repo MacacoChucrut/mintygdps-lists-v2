@@ -3,7 +3,7 @@ import { COUNTRIES } from '../js/countries.js';
 import { readSession, saveSession, getToken, endSession } from '../js/session.js';
 
 const LISTS = ['demonlist', 'pemonlist', 'challengelist', 'unratedlist', 'impossiblelist'];
-const DIFFICULTIES = ['Easy Demon', 'Medium Demon', 'Hard Demon', 'Insane Demon', 'Extreme Demon'];
+const DIFFICULTIES = ['Easy', 'Normal', 'Hard', 'Harder', 'Insane', 'Easy Demon', 'Medium Demon', 'Hard Demon', 'Insane Demon', 'Extreme Demon'];
 const FIELDS = { name: 'Name', gd_id: 'ID', creators: 'Creators (comma separated)', verifier: 'Verifier',
     verification: 'Verification video (YouTube and Medal only)', showcase: 'Showcase', difficulty: 'Difficulty', initial_placement: 'Initial placement',
     fps: 'FPS', world_record: 'World record', tags: 'Tags (comma separated)'};
@@ -104,15 +104,6 @@ export default {
         shown() {
             const items = this[this.tab];
             return items.filter((i) => i.name.toLowerCase().includes(this.search.toLowerCase()));
-        },
-    },
-    watch: {
-        'form.rank'(rank, oldRank) {
-            const f = this.form;
-            if (!f || f.id) return;
-            if (!f.initial_placement || f.initial_placement === `#${oldRank}`) {
-                f.initial_placement = rank ? `#${rank}` : '';
-            }
         },
     },
     watch: {
