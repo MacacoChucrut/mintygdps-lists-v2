@@ -178,6 +178,10 @@ export default {
                             <div class="type-title-sm">Difficulty</div>
                             <p>{{ level.difficulty }}</p>
                         </li>
+                        <li v-if="level.main_servers_id">
+                            <div class="type-title-sm">Main Servers ID</div>
+                            <p>{{ level.main_servers_id }}</p>
+                        </li>
                         <li v-if="level.fps">
                             <div class="type-title-sm">FPS</div>
                             <p>{{ level.fps }}</p>
