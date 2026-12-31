@@ -13,7 +13,7 @@ export async function fetchList(listName) {
         list: `eq.${listName}`,
         select: '*,records(user:username,link,enjoyment)',
         order: 'position.asc,id.asc',
-        'records.order': 'id.asc', // oldest victor first
+        'records.order': 'id.asc',
     });
 
     try {
@@ -26,7 +26,6 @@ export async function fetchList(listName) {
 
         const rows = await response.json();
 
-        // Same [level, error] format the .json files used
         cachedLists[listName] = rows.map(({ gd_id, world_record, records, ...level }) => [
             {
                 ...level,
@@ -57,8 +56,11 @@ export async function fetchEditors() {
     }
 }
 
-export async function fetchLeaderboard(listName, listFile = '_list.json') {
-    const list = await fetchList(listName, listFile);
+export async function fetchLeaderboard(listName) {
+    const list = await fetchList(listName);
+    if (!Array.isArray(list)) {
+        return [[], ['Failed to load demonlist.']];
+    }
 
     let packs = [];
     try {
@@ -76,7 +78,7 @@ export async function fetchLeaderboard(listName, listFile = '_list.json') {
             return;
         }
 
-        // Verification
+        // Verification -------------------------------------------------------------
         const verifier =
             Object.keys(scoreMap).find(
                 (u) => u.toLowerCase() === level.verifier.toLowerCase(),
@@ -94,8 +96,8 @@ export async function fetchLeaderboard(listName, listFile = '_list.json') {
             link: level.verification,
         });
 
-        // Records
-        level.records.forEach((record) => {
+        // Records -----------------------------------------------------------------------
+        (level.records || []).forEach((record) => {
             const user =
                 Object.keys(scoreMap).find(
                     (u) => u.toLowerCase() === record.user.toLowerCase(),
@@ -169,6 +171,9 @@ export async function fetchPacks(listName) {
         const rows = await response.json();
 
         const list = await fetchList(listName);
+        if (!Array.isArray(list)) {
+            return [];
+        }
 
         const levelMap = new Map(
             list
@@ -182,7 +187,6 @@ export async function fetchPacks(listName) {
             ])
         );
 
-        // Skip deleted levels and empty packs
         const validPacks = rows
             .map(p => ({ ...p, levels: p.levels.filter(path => levelMap.has(path)) }))
             .filter(p => p.levels.length > 0);
