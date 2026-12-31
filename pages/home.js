@@ -18,13 +18,10 @@ export default {
                     </div>
 
                     <div class="editors-section">
-                        <div class="section-heading">
-                            <h2>List Editors</h2>
-                        </div>
                         
                         <div class="editors">
                             <div class="editor-group">
-                                <h3>Moderators</h3>
+                                <h3>List Moderators</h3>
                                 <a v-for="editor in editors.filter(e => e.role === 'moderator')"
                                     :key="editor.name"
                                     :href="editor.link"
@@ -37,7 +34,7 @@ export default {
                             </div>
 
                             <div class="editor-group">
-                                <h3>Developers</h3>
+                                <h3>List Developers</h3>
                                 <a v-for="editor in editors.filter(e => e.role === 'developer')"
                                     :key="editor.name"
                                     :href="editor.link"
