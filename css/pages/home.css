@@ -48,14 +48,14 @@
 .editor-card {
     display: flex;
     padding: 1rem 0 1rem 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, .1);
-	border-top: 1px solid rgba(255, 255, 255, .08);
-    color: rgba(255, 255, 255, .7);
+    border-bottom: 1px solid rgba(255,255,255,.1);
+	border-top: 1px solid rgba(255,255,255,.1);
+    color: rgba(255,255,255,.7);
 }
 
 .editor-card:hover {
     transition: .2s;
-    background: rgba(255, 255, 255, .1);
+    background: rgba(255,255,255,.1);
     color: white;
 }
 
@@ -73,7 +73,7 @@
 }
 
 .admin-login a {
-	border: 1px solid rgba(255, 255, 255, .2);
+	border: 1px solid rgba(255,255,255,.2);
 	padding: 12px 1rem;
 	margin: 2rem 0;
 	display: flex;
@@ -83,7 +83,7 @@
 
 .admin-login a:hover {
 	transition: .2s;
-	background: rgba(255,255,255,0.1);
+	background: rgba(255,255,255,.1);
 }
 
 .admin-login a:not(:hover) {
