@@ -33,7 +33,7 @@
 
 .section-heading h2 {
     font-size: 24px;
-    text-transform: uppercase;
+	text-align: center;
 }
 
 .editors {
@@ -51,6 +51,7 @@
 .editor-group h3 {
     padding: 1rem 0;
     font-size: 1rem;
+	text-align: center;
 }
 
 .editor-card {
