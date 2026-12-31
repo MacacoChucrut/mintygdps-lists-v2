@@ -19,7 +19,7 @@ export default {
 
                     <div class="editors-section">
                         <div class="section-heading">
-                            <h2>List Editors</h2>
+                            <h2>List Moderators</h2>
                         </div>
                             
                         <div class="editors">
