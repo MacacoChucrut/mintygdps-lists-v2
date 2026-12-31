@@ -7,7 +7,7 @@ const DIFFICULTIES = ['Easy', 'Normal', 'Hard', 'Harder', 'Insane', 'Easy Demon'
 const FIELDS = { name: 'Name', gd_id: 'ID', creators: 'Creators (comma separated)', verifier: 'Verifier', verifier_enjoyment: 'Verifier enjoyment (0-100)',
     verification: 'Verification video (YouTube and Medal only)', showcase: 'Showcase (optional)', difficulty: 'Difficulty', main_servers_id: 'Main servers ID',
     initial_placement: 'Initial placement', fps: 'FPS (challenge/unrated list)', world_record: 'World record (impossible list)', tags: 'Tags (comma separated)'};
-// Empty means "not rated"; a comma works as decimal separator too
+    
 const toRating = (t) => String(t ?? '').trim() === '' ? null : Number(String(t).replace(',', '.'));
 const split = (t) => String(t).split(',').map((x) => x.trim()).filter(Boolean);
 
