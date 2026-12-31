@@ -41,8 +41,12 @@ export default {
                     </div>
 
                     <div class="home-footers">
-                        <div class="footer1">
+                        <div class="footer">
                             Layout made by <a href="https://tsl.pages.dev/" target="_blank">TheShittyList (TSL)</a>
+                        </div>
+                        <div class="footer">
+                            Certain features were inspired by <a href="https://www.thepisslist.com/#/" target="_blank">ThePissList (TPL)</a>
+                            and the <a href="https://edi-d6y.pages.dev/#/" target="_blank">ExtremeDemonIndex (EDI)</a>
                         </div>
                     </div>
                 </section>
