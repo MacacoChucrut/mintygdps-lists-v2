@@ -19,20 +19,35 @@ export default {
 
                     <div class="editors-section">
                         <div class="section-heading">
-                            <h2>List Moderators</h2>
+                            <h2>List Editors</h2>
                         </div>
-                            
+                        
                         <div class="editors">
-                            <a v-for="editor in editors"
-                                :key="editor.name"
-                                :href="editor.link"
-                                target="_blank"
-                                class="editor-card">
-                            
-                                <span class="editor-name">
-                                    • {{ editor.name }}
-                                </span>
-                            </a>
+                            <div class="editor-group">
+                                <h3>Moderators</h3>
+                                <a v-for="editor in editors.filter(e => e.role === 'moderator')"
+                                    :key="editor.name"
+                                    :href="editor.link"
+                                    target="_blank"
+                                    class="editor-card">
+                                    <span class="editor-name">
+                                        • {{ editor.name }}
+                                    </span>
+                                </a>
+                            </div>
+
+                            <div class="editor-group">
+                                <h3>Developers</h3>
+                                <a v-for="editor in editors.filter(e => e.role === 'developer')"
+                                    :key="editor.name"
+                                    :href="editor.link"
+                                    target="_blank"
+                                    class="editor-card">
+                                    <span class="editor-name">
+                                        • {{ editor.name }}
+                                    </span>
+                                </a>
+                            </div>
                         </div>
                     </div>
 
